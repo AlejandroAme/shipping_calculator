@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipping Cost Calculator – DriveWorks Input Data</title>
+<style>
+:root {
+  --orange:#f05a00;
+  --orange-dark:#c84600;
+  --orange-soft:#fff1e8;
+  --orange-border:#ffc79f;
+  --yellow:#fff4cc;
+  --yellow-border:#e8b83f;
+  --grey:#f4f5f7;
+  --grey-dark:#64748b;
+  --green:#16803a;
+  --green-soft:#edf9f0;
+  --blue-soft:#eef6ff;
+  --blue-border:#b9d7ff;
+  --ink:#172033;
+  --border:#dfe3e8;
+  --shadow:0 8px 24px rgba(25,35,50,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f7f8fa;color:var(--ink)}
+header{
+  background:linear-gradient(90deg,var(--orange),#ff7a00);
+  color:#fff;padding:18px 26px;display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 2px 12px rgba(240,90,0,.25)
+}
+header h1{font-size:26px;margin:0;letter-spacing:.3px}
+header .badge{background:#fff;color:var(--orange-dark);padding:10px 14px;border-radius:6px;font-weight:700}
+main{max-width:1540px;margin:16px auto;padding:0 14px 28px}
+.grid{display:grid;grid-template-columns:1fr 1.08fr 1.12fr;gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;color:var(--orange);margin:0 0 14px;display:flex;gap:8px;align-items:center}
+.row{display:grid;grid-template-columns:minmax(180px,1fr) 180px;gap:12px;align-items:center;margin:10px 0}
+.row.three{grid-template-columns:minmax(180px,1fr) 130px 110px}
+label{font-size:14px}
+input,select{width:100%;height:36px;border:1px solid #cfd5dc;border-radius:4px;padding:7px 10px;font-size:14px;background:#fff}
+.input{background:var(--yellow);border-color:var(--yellow-border)}
+.calc{background:var(--grey);color:#333}
+.readonly{pointer-events:none}
+.small{font-size:12px;color:var(--grey-dark);margin-top:-4px}
+.note{background:var(--blue-soft);border:1px solid var(--blue-border);padding:10px 12px;border-radius:6px;font-size:13px;line-height:1.4;margin-top:12px}
+.warn{background:var(--orange-soft);border:1px solid var(--orange-border)}
+.good{background:var(--green-soft);border:1px solid #b7e2c1;color:#155c2c}
+hr{border:0;border-top:1px solid var(--border);margin:13px 0}
+.kpi{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--orange);padding-top:12px;margin-top:12px}
+.kpi strong{font-size:18px;color:var(--orange)}
+.kpi .value{font-size:24px;font-weight:800;color:var(--green);background:#eaf7ec;border:1px solid #bee1c3;padding:5px 16px;border-radius:4px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px;text-align:left;white-space:nowrap}
+th{background:#fff7f1;color:var(--orange-dark)}
+footer{font-size:12px;color:var(--grey-dark);padding:8px 2px}
+.status{font-weight:700}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+@media(max-width:600px){header{align-items:flex-start;gap:10px;flex-direction:column}.row,.row.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SHIPPING COST CALCULATOR – INPUT DATA</h1>
+  <div class="badge">Orange mock-up · DriveWorks / Purchasing</div>
+</header>
+
+<main>
+<div class="grid">
+
+  <section>
+    <div class="card">
+      <h2>🌐 1. DESTINATION</h2>
+      <div class="row"><label>Destination Type</label>
+        <select id="destinationType" class="input">
+          <option value="EU">EU / listed tariff</option>
+          <option value="NON_EU">Outside EU / quotation</option>
+        </select>
+      </div>
+      <div class="row"><label>Country / Zone</label>
+        <select id="country" class="input"><option value="Bulgaria">Bulgaria — €23.11</option>
+<option value="Denmark">Denmark — €31.58</option>
+<option value="Germany">Germany — €11.63</option>
+<option value="Finland">Finland — €35.47</option>
+<option value="France (North)">France (North) — €22.87</option>
+<option value="France (South)">France (South) — €25.19</option>
+<option value="Monaco">Monaco — €25.19</option>
+<option value="Greece">Greece — €25.25</option>
+<option value="Great Britain">Great Britain — €17.56</option>
+<option value="Hungary">Hungary — €15.91</option>
+<option value="Ireland">Ireland — €24.78</option>
+<option value="Italy (North)">Italy (North) — €21.96</option>
+<option value="San Marino">San Marino — €21.96</option>
+<option value="Italy (South)">Italy (South) — €24.17</option>
+<option value="Vatican City">Vatican City — €24.17</option>
+<option value="Croatia">Croatia — €36.80</option>
+<option value="Norway">Norway — €52.52</option>
+<option value="Austria">Austria — €17.76</option>
+<option value="Poland">Poland — €13.24</option>
+<option value="Portugal">Portugal — €24.44</option>
+<option value="Romania">Romania — €13.31</option>
+<option value="Slovenia">Slovenia — €18.60</option>
+<option value="Slovakia">Slovakia — €14.31</option>
+<option value="Spain">Spain — €24.13</option>
+<option value="Canary Islands">Canary Islands — €24.13</option>
+<option value="Czech Republic">Czech Republic — €16.74</option>
+<option value="Sweden (North)">Sweden (North) — €26.73</option>
+<option value="Sweden (South)">Sweden (South) — €24.32</option>
+<option value="Switzerland">Switzerland — €37.72</option>
+<option value="Liechtenstein">Liechtenstein — €37.72</option>
+<option value="Estonia">Estonia — €17.88</option>
+<option value="Lithuania">Lithuania — €17.88</option>
+<option value="Latvia">Latvia — €17.88</option></select>
+      </div>
+      <div class="row"><label>Incoterm</label>
+        <select id="incoterm" class="input"><option>DAP</option><option>EXW</option><option>FCA</option><option>Other</option></select>
+      </div>
+      <div class="row"><label>Export Required</label><input id="exportRequired" class="calc" readonly value="No"></div>
+    </div>
+
+    <div class="card">
+      <h2>📦 2. SHIPMENT DETAILS</h2>
+      <div class="row"><label>Number of Poles</label>
+        <select id="poles" class="input">
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+        </select>
+      </div>
+      <div class="row"><label>Switch Weight (kg)<div class="small">From DriveWorks/model when available</div></label>
+        <input id="switchWeight" class="input" type="number" min="0" step="0.01" value="12.50">
+      </div>
+      <div class="row"><label>Additional Accessories Weight (kg)</label>
+        <input id="accessoryWeight" class="input" type="number" min="0" step="0.01" value="0">
+      </div>
+      <div class="row"><label>Total Weight (kg)</label><input id="totalWeight" class="calc" readonly></div>
+    </div>
+
+    <div class="card">
+      <h2>🛡️ LIMITS / REFERENCE</h2>
+      <div class="row"><label>Reference Max. Weight</label><input id="maxWeight" class="input" type="number" value="23" step="0.01"></div>
+      <div class="row"><label>Reference Max. Volume (m³)</label><input id="maxVolume" class="input" type="number" value="0.01" step="0.001"></div>
+      <div id="limitMessage" class="note warn">
+        Purchasing entered <b>23</b> and <b>0.01 m³</b> for the small-build form. These are treated here as reference limits pending confirmation, not as €/kg or €/m³ rates.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>🧊 3. BOUNDING BOX (FROM DRIVEWORKS)</h2>
+      <div class="small">Populate these values from the final generated EmptyAssembly / POST DRIVE output.</div>
+      <div class="row three"><label>Length X</label><input id="lengthMm" class="input" type="number" value="480" step="0.1"><input id="lengthM" class="calc" readonly></div>
+      <div class="row three"><label>Width Y</label><input id="widthMm" class="input" type="number" value="250" step="0.1"><input id="widthM" class="calc" readonly></div>
+      <div class="row three"><label>Height Z</label><input id="heightMm" class="input" type="number" value="220" step="0.1"><input id="heightM" class="calc" readonly></div>
+      <hr>
+      <div class="row"><label>Product Bounding Volume (m³)</label><input id="productVolume" class="calc" readonly></div>
+      <div class="note">The browser cannot read DriveWorks directly; in the production workflow these dimensions can be supplied by the assembly bounding box after generation/rebuild.</div>
+    </div>
+
+    <div class="card">
+      <h2>📦 4. PACKAGING / SHIPPING PACKAGE</h2>
+      <div class="row"><label>Packaging Margin – Length (mm)</label><input id="marginL" class="input" type="number" value="20" step="1"></div>
+      <div class="row"><label>Packaging Margin – Width (mm)</label><input id="marginW" class="input" type="number" value="20" step="1"></div>
+      <div class="row"><label>Packaging Margin – Height (mm)</label><input id="marginH" class="input" type="number" value="20" step="1"></div>
+      <div class="row"><label>Shipping Length (mm)</label><input id="shipL" class="calc" readonly></div>
+      <div class="row"><label>Shipping Width (mm)</label><input id="shipW" class="calc" readonly></div>
+      <div class="row"><label>Shipping Height (mm)</label><input id="shipH" class="calc" readonly></div>
+      <div class="row"><label>Shipping Volume / Package (m³)</label><input id="shippingVolume" class="calc" readonly></div>
+    </div>
+
+    <div class="card">
+      <h2>👥 5. QUANTITY</h2>
+      <div class="row"><label>Quantity (Units)</label><input id="quantity" class="input" type="number" min="1" value="5"></div>
+      <div class="row"><label>Units per Package / Carton</label><input id="unitsPerPackage" class="input" type="number" min="1" value="1"></div>
+      <div class="row"><label>Total Packages / Cartons</label><input id="packages" class="calc" readonly></div>
+      <div class="row"><label>Total Shipping Volume (m³)</label><input id="totalVolume" class="calc" readonly></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>⚙️ 6. COST COMPONENTS / RULES</h2>
+      <div class="row"><label>Labour Time (min)</label><input id="labourMin" class="input" type="number" value="30"></div>
+      <div class="row"><label>Labour Rate (€/hour)</label><input id="labourRate" class="input" type="number" value="40" step="0.01"></div>
+      <div class="row"><label>Labour Cost (€)</label><input id="labourCost" class="calc" readonly></div>
+
+      <div class="row"><label>Additional Non-EU Processing Time (min)</label><input id="nonEuMin" class="input" type="number" value="10"></div>
+      <div class="row"><label>Outside-EU Fixed Cost (€)</label><input id="nonEuFixed" class="input" type="number" value="0" step="0.01"></div>
+      <div class="row"><label>Additional Non-EU Labour Cost (€)</label><input id="nonEuLabour" class="calc" readonly></div>
+
+      <div class="row"><label>Packaging Fixed Cost (€)</label><input id="packFixed" class="input" type="number" value="3" step="0.01"></div>
+      <div class="row"><label>Packaging Cost / Unit or Carton (€)</label><input id="packVariable" class="input" type="number" value="1" step="0.01"></div>
+      <div class="row"><label>Quantity-related Cost (€ / unit/carton)</label><input id="qtyRate" class="input" type="number" value="2" step="0.01"></div>
+
+      <div class="row"><label>EU Freight Rate (€)</label><input id="freightRate" class="calc" readonly></div>
+      <div class="row"><label>Outside-EU Freight</label><input id="outsideFreight" class="calc" readonly value="Quote required"></div>
+
+      <div class="note">Workbook source: 30 min handling, €40/h, 10 min extra non-EU processing, €0 outside-EU fixed cost (EXW/FCA note), €3 fixed packaging, €1 variable packaging, €2 quantity-related rate.</div>
+    </div>
+
+    <div class="card">
+      <h2>🚚 7. SHIPPING COST SUMMARY</h2>
+      <div class="row"><label>Internal Handling Cost (€)</label><input id="sumLabour" class="calc" readonly></div>
+      <div class="row"><label>Additional Non-EU Cost (€)</label><input id="sumNonEu" class="calc" readonly></div>
+      <div class="row"><label>Packaging Cost (€)</label><input id="sumPackaging" class="calc" readonly></div>
+      <div class="row"><label>Quantity-related Cost (€)</label><input id="sumQty" class="calc" readonly></div>
+      <div class="row"><label>Freight Cost (€)</label><input id="sumFreight" class="calc" readonly></div>
+      <div class="kpi"><strong>TOTAL SHIPPING COST (ESTIMATED)</strong><span class="value" id="totalCost">€0.00</span></div>
+      <div id="shippingStatus" class="note good"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="card">
+  <h2>📊 EU FREIGHT RATE TABLE — EUROPLUS INTERNATIONAL · START DATE 2026-01-01</h2>
+  <div class="small">Workbook note: “Alle prijzen zijn in Euro's. Alle tarieven zijn exclusief toeslagen en BTW.” Rates below are therefore exclusive of surcharges and VAT.</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Country / Zone</th><th>Rate (€)</th><th>Country / Zone</th><th>Rate (€)</th><th>Country / Zone</th><th>Rate (€)</th></tr></thead>
+      <tbody id="rateTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📝 IMPLEMENTATION NOTES</h2>
+  <ul>
+    <li>Yellow fields are editable inputs or rules; grey fields are calculated automatically.</li>
+    <li>The HTML uses the Purchasing workbook values as defaults, but keeps them editable so the logic can be validated before being copied into DriveWorks.</li>
+    <li>For EU/listed destinations, the tariff is selected from the supplied 2026 Europlus table.</li>
+    <li>For outside-EU shipments, the workbook states that no standard rate is available and the freight must be quoted per order/case.</li>
+    <li>If total weight or total shipping volume exceeds the reference small-build limits, the calculator flags the shipment for a different rate/quotation.</li>
+    <li>Current calculation includes the workbook's €2 quantity-related rate. If Purchasing confirms that this field means something else, change the rule before production use.</li>
+  </ul>
+</div>
+<footer>Standalone HTML — suitable for GitHub Pages. No external libraries or server required.</footer>
+</main>
+
+<script>
+const rates = {"Bulgaria": 23.11, "Denmark": 31.58, "Germany": 11.63, "Finland": 35.47, "France (North)": 22.87, "France (South)": 25.19, "Monaco": 25.19, "Greece": 25.25, "Great Britain": 17.56, "Hungary": 15.91, "Ireland": 24.78, "Italy (North)": 21.96, "San Marino": 21.96, "Italy (South)": 24.17, "Vatican City": 24.17, "Croatia": 36.8, "Norway": 52.52, "Austria": 17.76, "Poland": 13.24, "Portugal": 24.44, "Romania": 13.31, "Slovenia": 18.6, "Slovakia": 14.31, "Spain": 24.13, "Canary Islands": 24.13, "Czech Republic": 16.74, "Sweden (North)": 26.73, "Sweden (South)": 24.32, "Switzerland": 37.72, "Liechtenstein": 37.72, "Estonia": 17.88, "Lithuania": 17.88, "Latvia": 17.88};
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const euro = n => Number(n).toFixed(2);
+
+function renderRates() {
+  const entries = Object.entries(rates);
+  const rows = [];
+  for (let i=0;i<entries.length;i+=3) {
+    let t = "<tr>";
+    for (let j=0;j<3;j++) {
+      const item = entries[i+j];
+      t += item ? `<td>${item[0]}</td><td>${item[1].toFixed(2)}</td>` : "<td></td><td></td>";
+    }
+    t += "</tr>";
+    rows.push(t);
+  }
+  $("rateTable").innerHTML = rows.join("");
+}
+
+function calculate() {
+  const destinationType = $("destinationType").value;
+  const nonEU = destinationType === "NON_EU";
+  $("exportRequired").value = nonEU ? "Yes" : "No";
+  $("country").disabled = nonEU;
+
+  const L=num("lengthMm"), W=num("widthMm"), H=num("heightMm");
+  $("lengthM").value=(L/1000).toFixed(3)+" m";
+  $("widthM").value=(W/1000).toFixed(3)+" m";
+  $("heightM").value=(H/1000).toFixed(3)+" m";
+
+  const productVol = L*W*H/1e9;
+  $("productVolume").value=productVol.toFixed(6);
+
+  const shipL=L+2*num("marginL");
+  const shipW=W+2*num("marginW");
+  const shipH=H+2*num("marginH");
+  $("shipL").value=shipL.toFixed(1);
+  $("shipW").value=shipW.toFixed(1);
+  $("shipH").value=shipH.toFixed(1);
+  const pkgVol=shipL*shipW*shipH/1e9;
+  $("shippingVolume").value=pkgVol.toFixed(6);
+
+  const qty=Math.max(1,Math.floor(num("quantity")));
+  const upp=Math.max(1,Math.floor(num("unitsPerPackage")));
+  const packages=Math.ceil(qty/upp);
+  $("packages").value=packages;
+  const totalVol=pkgVol*packages;
+  $("totalVolume").value=totalVol.toFixed(6);
+
+  const totalWeight=num("switchWeight")*qty + num("accessoryWeight");
+  $("totalWeight").value=totalWeight.toFixed(2);
+
+  const labour=num("labourMin")/60*num("labourRate");
+  const nonEuLabour=nonEU ? num("nonEuMin")/60*num("labourRate") : 0;
+  $("labourCost").value=euro(labour);
+  $("nonEuLabour").value=euro(nonEuLabour);
+
+  const packaging=num("packFixed")+num("packVariable")*packages;
+  const qtyCost=num("qtyRate")*qty;
+  const freight=nonEU ? 0 : (rates[$("country").value] || 0);
+
+  $("freightRate").value=nonEU ? "N/A" : euro(freight);
+  $("outsideFreight").value=nonEU ? "Quote required" : "N/A";
+
+  const extraNonEU=nonEU ? nonEuLabour+num("nonEuFixed") : 0;
+  $("sumLabour").value=euro(labour);
+  $("sumNonEu").value=euro(extraNonEU);
+  $("sumPackaging").value=euro(packaging);
+  $("sumQty").value=euro(qtyCost);
+  $("sumFreight").value=nonEU ? "Quote required" : euro(freight);
+
+  const baseTotal=labour+extraNonEU+packaging+qtyCost+freight;
+  $("totalCost").textContent=nonEU ? `€${euro(baseTotal)} + freight quote` : `€${euro(baseTotal)}`;
+
+  const overWeight=totalWeight>num("maxWeight");
+  const overVolume=totalVol>num("maxVolume");
+  let status="";
+  if(nonEU) {
+    status="Outside EU: internal handling/packaging costs are calculated, but freight requires a quotation per order/case.";
+  } else if(overWeight || overVolume) {
+    status="Reference small-shipment limit exceeded (" +
+      (overWeight ? "weight " : "") + (overWeight&&overVolume ? "and " : "") + (overVolume ? "volume" : "") +
+      "). A different tariff or quotation may be required.";
+  } else {
+    status="Within the current reference small-shipment limits. EU freight rate selected from the Purchasing tariff table.";
+  }
+  $("shippingStatus").textContent=status;
+  $("shippingStatus").className="note " + ((!nonEU && !overWeight && !overVolume) ? "good" : "warn");
+}
+
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calculate));
+document.querySelectorAll("select").forEach(el=>el.addEventListener("change",calculate));
+renderRates();
+calculate();
+</script>
+</body>
+</html>
