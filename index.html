@@ -213,7 +213,9 @@ footer{font-size:12px;color:var(--grey-dark);padding:8px 2px}
       <div class="row"><label>Packaging Cost (€)</label><input id="sumPackaging" class="calc" readonly></div>
       <div class="row"><label>Quantity-related Cost (€)</label><input id="sumQty" class="calc" readonly></div>
       <div class="row"><label>Freight Cost (€)</label><input id="sumFreight" class="calc" readonly></div>
-      <div class="kpi"><strong>TOTAL SHIPPING COST (ESTIMATED)</strong><span class="value" id="totalCost">€0.00</span></div>
+      <div class="kpi"><strong>ESTIMATED INTERNAL SHIPPING COST</strong><span class="value" id="totalCost">€0.00</span></div>
+      <div class="row" style="margin-top:14px"><label><strong>Customer Shipping Charge</strong></label><input id="customerShippingCharge" class="calc" readonly></div>
+      <div id="salesPolicyStatus" class="note"></div>
       <div id="shippingStatus" class="note good"></div>
     </div>
   </section>
@@ -238,6 +240,8 @@ footer{font-size:12px;color:var(--grey-dark);padding:8px 2px}
     <li>The HTML uses the Purchasing workbook values as defaults, but keeps them editable so the logic can be validated before being copied into DriveWorks.</li>
     <li>For EU/listed destinations, the tariff is selected from the supplied 2026 Europlus table.</li>
     <li>For outside-EU shipments, the workbook states that no standard rate is available and the freight must be quoted per order/case.</li>
+    <li><strong>Current Sales policy:</strong> for EU customers with Incoterm DAP, shipping is included in the sales price. The internal shipping cost is still calculated, but the customer shipping charge is EURO 0.00.</li>
+    <li>The commercial charging rule should be reviewed before configurator go-live in case Sales changes this policy.</li>
     <li>If total weight or total shipping volume exceeds the reference small-build limits, the calculator flags the shipment for a different rate/quotation.</li>
     <li>Current calculation includes the workbook's €2 quantity-related rate. If Purchasing confirms that this field means something else, change the rule before production use.</li>
   </ul>
@@ -321,6 +325,31 @@ function calculate() {
   const baseTotal=labour+extraNonEU+packaging+qtyCost+freight;
   $("totalCost").textContent=nonEU ? `€${euro(baseTotal)} + freight quote` : `€${euro(baseTotal)}`;
 
+  
+  const incoterm = $("incoterm").value;
+  let customerChargeText = "";
+  let salesPolicyText = "";
+
+  if (!nonEU && incoterm === "DAP") {
+    customerChargeText = "EURO 0.00";
+    salesPolicyText =
+      "Current Sales policy: for EU customers with DAP, shipping is included in the sales price. " +
+      "Internal shipping cost is retained for costing purposes.";
+  } else if (nonEU) {
+    customerChargeText = "Quote required";
+    salesPolicyText =
+      "Outside EU: customer shipping charge requires a freight quotation. " +
+      "Internal handling and packaging costs are still calculated.";
+  } else {
+    customerChargeText = "Policy confirmation required";
+    salesPolicyText =
+      "Commercial shipping charge for this Incoterm has not yet been confirmed by Sales.";
+  }
+
+  $("customerShippingCharge").value = customerChargeText;
+  $("salesPolicyStatus").textContent = salesPolicyText;
+  $("salesPolicyStatus").className = "note " + ((!nonEU && incoterm === "DAP") ? "good" : "warn");
+
   const overWeight=totalWeight>num("maxWeight");
   const overVolume=totalVol>num("maxVolume");
   let status="";
@@ -399,6 +428,8 @@ function exportCsv() {
       "EURO " + (($("totalCost").textContent.match(/[0-9]+(?:\.[0-9]+)?/) || ["0.00"])[0]) +
       ($("totalCost").textContent.includes("freight quote") ? " + freight quote" : "")
     ],
+    ["Customer Shipping Charge", $("customerShippingCharge").value],
+    ["Sales Policy Status", $("salesPolicyStatus").textContent.trim()],
     ["Shipping Status", $("shippingStatus").textContent.trim()]
   ];
 
