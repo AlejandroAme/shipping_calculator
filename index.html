@@ -395,7 +395,7 @@ function exportCsv() {
     ["Summary Packaging Cost (EUR)", $("sumPackaging").value],
     ["Summary Quantity-related Cost (EUR)", $("sumQty").value],
     ["Summary Freight Cost (EUR)", $("sumFreight").value],
-    ["Total Shipping Cost (Estimated)", $("totalCost").textContent],
+    ["Total Shipping Cost (Estimated EUR)", $("totalCost").textContent.replace("€","").replace(" + freight quote","").trim()],
     ["Shipping Status", $("shippingStatus").textContent.trim()]
   ];
 
@@ -403,7 +403,7 @@ function exportCsv() {
     fields.map(([name]) => csvEscape(name)).join(",") + "\n" +
     fields.map(([, value]) => csvEscape(value)).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
 
