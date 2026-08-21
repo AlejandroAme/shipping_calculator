@@ -56,6 +56,11 @@ th,td{border:1px solid var(--border);padding:8px;text-align:left;white-space:now
 th{background:#fff7f1;color:var(--orange-dark)}
 footer{font-size:12px;color:var(--grey-dark);padding:8px 2px}
 .status{font-weight:700}
+
+.export-bar{display:flex;justify-content:flex-end;gap:10px;margin:0 0 14px}
+.btn{border:0;border-radius:6px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark)}
 @media(max-width:1050px){.grid{grid-template-columns:1fr}}
 @media(max-width:600px){header{align-items:flex-start;gap:10px;flex-direction:column}.row,.row.three{grid-template-columns:1fr}}
 </style>
@@ -67,6 +72,9 @@ footer{font-size:12px;color:var(--grey-dark);padding:8px 2px}
 </header>
 
 <main>
+<div class="export-bar">
+  <button id="exportCsvBtn" class="btn btn-primary" type="button">⬇ Export CSV</button>
+</div>
 <div class="grid">
 
   <section>
@@ -329,8 +337,91 @@ function calculate() {
   $("shippingStatus").className="note " + ((!nonEU && !overWeight && !overVolume) ? "good" : "warn");
 }
 
+
+function csvEscape(value) {
+  const s = String(value ?? "");
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function exportCsv() {
+  calculate();
+
+  const destinationType = $("destinationType").value;
+  const nonEU = destinationType === "NON_EU";
+
+  const fields = [
+    ["Timestamp", new Date().toISOString()],
+    ["Destination Type", destinationType],
+    ["Country / Zone", nonEU ? "" : $("country").value],
+    ["Incoterm", $("incoterm").value],
+    ["Export Required", $("exportRequired").value],
+    ["Number of Poles", $("poles").value],
+    ["Switch Weight (kg)", $("switchWeight").value],
+    ["Additional Accessories Weight (kg)", $("accessoryWeight").value],
+    ["Total Weight (kg)", $("totalWeight").value],
+    ["Bounding Box Length X (mm)", $("lengthMm").value],
+    ["Bounding Box Width Y (mm)", $("widthMm").value],
+    ["Bounding Box Height Z (mm)", $("heightMm").value],
+    ["Bounding Box Length X (m)", $("lengthM").value],
+    ["Bounding Box Width Y (m)", $("widthM").value],
+    ["Bounding Box Height Z (m)", $("heightM").value],
+    ["Product Bounding Volume (m3)", $("productVolume").value],
+    ["Packaging Margin Length (mm)", $("marginL").value],
+    ["Packaging Margin Width (mm)", $("marginW").value],
+    ["Packaging Margin Height (mm)", $("marginH").value],
+    ["Shipping Length (mm)", $("shipL").value],
+    ["Shipping Width (mm)", $("shipW").value],
+    ["Shipping Height (mm)", $("shipH").value],
+    ["Shipping Volume per Package (m3)", $("shippingVolume").value],
+    ["Quantity (Units)", $("quantity").value],
+    ["Units per Package / Carton", $("unitsPerPackage").value],
+    ["Total Packages / Cartons", $("packages").value],
+    ["Total Shipping Volume (m3)", $("totalVolume").value],
+    ["Reference Max Weight (kg)", $("maxWeight").value],
+    ["Reference Max Volume (m3)", $("maxVolume").value],
+    ["Labour Time (min)", $("labourMin").value],
+    ["Labour Rate (EUR/hour)", $("labourRate").value],
+    ["Labour Cost (EUR)", $("labourCost").value],
+    ["Additional Non-EU Processing Time (min)", $("nonEuMin").value],
+    ["Outside-EU Fixed Cost (EUR)", $("nonEuFixed").value],
+    ["Additional Non-EU Labour Cost (EUR)", $("nonEuLabour").value],
+    ["Packaging Fixed Cost (EUR)", $("packFixed").value],
+    ["Packaging Variable Cost (EUR/unit or carton)", $("packVariable").value],
+    ["Quantity-related Cost Rate (EUR/unit or carton)", $("qtyRate").value],
+    ["EU Freight Rate (EUR)", $("freightRate").value],
+    ["Outside-EU Freight", $("outsideFreight").value],
+    ["Summary Internal Handling Cost (EUR)", $("sumLabour").value],
+    ["Summary Additional Non-EU Cost (EUR)", $("sumNonEu").value],
+    ["Summary Packaging Cost (EUR)", $("sumPackaging").value],
+    ["Summary Quantity-related Cost (EUR)", $("sumQty").value],
+    ["Summary Freight Cost (EUR)", $("sumFreight").value],
+    ["Total Shipping Cost (Estimated)", $("totalCost").textContent],
+    ["Shipping Status", $("shippingStatus").textContent.trim()]
+  ];
+
+  const csv =
+    fields.map(([name]) => csvEscape(name)).join(",") + "\n" +
+    fields.map(([, value]) => csvEscape(value)).join(",") + "\n";
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  const safeCountry = (nonEU ? "NON_EU" : $("country").value)
+    .replace(/[^a-z0-9_-]+/gi, "_");
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g, "-");
+
+  a.href = url;
+  a.download = `shipping_cost_${safeCountry}_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calculate));
 document.querySelectorAll("select").forEach(el=>el.addEventListener("change",calculate));
+$("exportCsvBtn").addEventListener("click", exportCsv);
 renderRates();
 calculate();
 </script>
